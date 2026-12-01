@@ -1,5 +1,6 @@
 """Consultas de PQRS a la base de datos."""
 
+from sqlalchemy import func
 from sqlalchemy.orm import Query, Session, selectinload
 
 from app.core.errores import NoEncontrado
@@ -33,6 +34,25 @@ def obtener_mias(db: Session, usuario_id: int) -> list[PQRS]:
     return (
         _con_respuestas(db)
         .filter(PQRS.radicado_por_id == usuario_id)
+        .order_by(PQRS.created_at.desc(), PQRS.id.desc())
+        .all()
+    )
+
+
+def obtener_reclamables(db: Session, email_normalizado: str) -> list[PQRS]:
+    """PQRS sin dueño y no anónimas cuyo correo de contacto coincide con `email_normalizado`.
+
+    Son las que alguien radicó sin sesión dejando ese correo: candidatas a que el
+    titular de esa cuenta las reclame como suyas. `email_normalizado` ya viene en
+    minúsculas y sin espacios (ver normalizar_email).
+    """
+    return (
+        _con_respuestas(db)
+        .filter(
+            PQRS.radicado_por_id.is_(None),
+            PQRS.es_anonima.is_(False),
+            func.lower(PQRS.email_contacto) == email_normalizado,
+        )
         .order_by(PQRS.created_at.desc(), PQRS.id.desc())
         .all()
     )
