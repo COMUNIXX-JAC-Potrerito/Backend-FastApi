@@ -13,6 +13,7 @@ from app.schemas.pqrs import (
     PQRSCreate,
     PQRSResponse,
     PQRSSeguimiento,
+    ReclamarResultado,
     ResponderPQRS,
 )
 from app.services.envios.correo import enviar_correos
@@ -67,6 +68,18 @@ def seguimiento_pqrs(codigo: str, db: Session = Depends(get_db)):
 def pqrs_mias(db: Session = Depends(get_db), usuario: User = Depends(get_current_user)):
     """PQRS que radicó el usuario logueado."""
     return gestion.listar_mias(db, usuario.id)
+
+
+@router.get("/pqrs/reclamables", response_model=list[PQRSResponse])
+def pqrs_reclamables(db: Session = Depends(get_db), usuario: User = Depends(get_current_user)):
+    """PQRS radicadas sin sesión con el correo de la cuenta, que el usuario puede reclamar."""
+    return gestion.listar_reclamables(db, usuario.email)
+
+
+@router.post("/pqrs/reclamar", response_model=ReclamarResultado)
+def reclamar_pqrs(db: Session = Depends(get_db), usuario: User = Depends(get_current_user)):
+    """Vincula a la cuenta las PQRS sin dueño cuyo correo coincide con el del usuario."""
+    return {"reclamadas": gestion.reclamar_mias(db, usuario)}
 
 
 # ---------- Dignatarios ----------

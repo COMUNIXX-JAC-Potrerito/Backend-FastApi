@@ -87,3 +87,9 @@ class PQRSSeguimiento(AdjuntoSalida, DesdeORM):
     updated_at: datetime | None = None
     respuesta: str | None = None  # versión anterior; usar "respuestas"
     respuestas: list[RespuestaPublica] = []
+
+
+class ReclamarResultado(BaseModel):
+    """Cuántas PQRS radicadas sin sesión se vincularon a la cuenta."""
+
+    reclamadas: int

@@ -7,7 +7,9 @@ from sqlalchemy.orm import Session
 from app.core.errores import Conflicto, DatosInvalidos, NoEncontrado, SinPermiso
 from app.core.tiempo import ahora_utc
 from app.models.pqrs import PQRS, RespuestaPQRS
+from app.models.user import User
 from app.services.auth.roles import ROL_SUPERADMIN
+from app.services.auth.validaciones import normalizar_email
 from app.services.pqrs.anonimato import ocultar_si_anonima
 from app.services.pqrs.catalogos import (
     ESTADO_EN_PROCESO,
@@ -21,6 +23,7 @@ from app.services.pqrs.consultas import (
     obtener_entrantes,
     obtener_mias,
     obtener_por_id,
+    obtener_reclamables,
     obtener_todas,
 )
 
@@ -46,6 +49,25 @@ def listar_asignadas(db: Session, comite: str | None) -> list[dict]:
 def listar_mias(db: Session, usuario_id: int) -> list[PQRS]:
     """PQRS del propio usuario, completas (son suyas)."""
     return obtener_mias(db, usuario_id)
+
+
+def listar_reclamables(db: Session, email: str) -> list[PQRS]:
+    """PQRS radicadas sin sesión con el correo de la cuenta: candidatas a reclamar."""
+    return obtener_reclamables(db, normalizar_email(email))
+
+
+def reclamar_mias(db: Session, usuario: User) -> int:
+    """Vincula a la cuenta las PQRS sin dueño cuyo correo coincide con el del usuario.
+
+    La coincidencia se calcula aquí a partir del correo de la cuenta autenticada, así
+    que un usuario solo puede reclamar PQRS que llevan su propio correo (nunca ajenas).
+    Devuelve cuántas se vincularon.
+    """
+    candidatas = obtener_reclamables(db, normalizar_email(usuario.email))
+    for pqrs in candidatas:
+        pqrs.radicado_por_id = usuario.id
+    db.commit()
+    return len(candidatas)
 
 
 def _guardar(db: Session, pqrs: PQRS) -> dict:
