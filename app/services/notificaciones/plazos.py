@@ -72,9 +72,14 @@ def _cuerpo(pqrs: PQRS, vencida: bool) -> tuple[str, str]:
         asunto = f"Plazo por vencer · PQRS {pqrs.codigo_seguimiento}"
     html = render_base(
         titulo,
-        [linea, f"Tipo: {pqrs.tipo}", f"Asunto: {pqrs.asunto}", f"Código: {pqrs.codigo_seguimiento}"],
+        [linea],
         cta_texto="Ir al panel",
         cta_url=settings.frontend_url,
+        detalles=[
+            ("Tipo", pqrs.tipo),
+            ("Asunto", pqrs.asunto),
+            ("Código", pqrs.codigo_seguimiento),
+        ],
     )
     return asunto, html
 

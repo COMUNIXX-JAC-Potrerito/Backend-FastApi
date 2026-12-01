@@ -50,14 +50,14 @@ def cuerpo_nueva_pqrs(pqrs: PQRS) -> tuple[str, str]:
     asunto = f"Nueva PQRS entrante · {pqrs.codigo_seguimiento}"
     html = render_base(
         "Llegó una nueva PQRS",
-        [
-            "Hay una PQRS entrante por revisar y asignar a una comisión.",
-            f"Tipo: {pqrs.tipo}",
-            f"Asunto: {pqrs.asunto}",
-            f"Código de seguimiento: {pqrs.codigo_seguimiento}",
-        ],
+        ["Hay una PQRS entrante por revisar y asignar a una comisión."],
         cta_texto="Ir al panel",
         cta_url=settings.frontend_url,
+        detalles=[
+            ("Tipo", pqrs.tipo),
+            ("Asunto", pqrs.asunto),
+            ("Código de seguimiento", pqrs.codigo_seguimiento),
+        ],
     )
     return asunto, html
 
@@ -83,14 +83,14 @@ def cuerpo_asignacion(pqrs: PQRS) -> tuple[str, str]:
     asunto = f"Nueva PQRS asignada a tu comisión · {pqrs.codigo_seguimiento}"
     html = render_base(
         "Se asignó una PQRS a tu comisión",
-        [
-            f"Tipo: {pqrs.tipo}",
-            f"Asunto: {pqrs.asunto}",
-            f"Código de seguimiento: {pqrs.codigo_seguimiento}",
-            "Entra al panel de la JAC para gestionarla.",
-        ],
+        ["Entra al panel de la JAC para gestionarla."],
         cta_texto="Ir al panel",
         cta_url=settings.frontend_url,
+        detalles=[
+            ("Tipo", pqrs.tipo),
+            ("Asunto", pqrs.asunto),
+            ("Código de seguimiento", pqrs.codigo_seguimiento),
+        ],
     )
     return asunto, html
 
@@ -110,9 +110,10 @@ def cuerpo_actualizacion(pqrs: PQRS, cambio: str) -> tuple[str, str]:
     asunto = f"Novedad en tu PQRS · {pqrs.codigo_seguimiento}"
     html = render_base(
         titulo,
-        [linea, f"Código de seguimiento: {pqrs.codigo_seguimiento}"],
+        [linea],
         cta_texto="Ver mi PQRS",
         cta_url=enlace,
+        detalles=[("Código de seguimiento", pqrs.codigo_seguimiento)],
     )
     return asunto, html
 
